@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Across Ages</title>
+<style>
+  :root { --bg:#16130f; --panel:#211c16; --line:#352d23; --ink:#efe6d6; --mute:#a99c86; --gold:#d6a85a; --lt:#e3cfa6; --dk:#9c7448; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { overflow-x:hidden; margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  .app { max-width:1100px; margin:auto; padding:14px 14px 30px; display:flex; gap:22px; flex-wrap:wrap; justify-content:center; align-items:flex-start; }
+  header { width:100%; display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  h1 { font:700 24px/1.1 Georgia, serif; margin:0; } h1 span { color:var(--gold); }
+  .lang { background:none; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:4px 10px; font:inherit; cursor:pointer; }
+  /* board */
+  .boardwrap { position:relative; touch-action:none; user-select:none; }
+  .board { position:relative; border-radius:6px; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .sq { position:absolute; }
+  .sq.lt { background:var(--lt); } .sq.dk { background:var(--dk); }
+  .sq.last::after { content:""; position:absolute; inset:0; background:rgba(214,168,90,.45); }
+  .sq.sel::after { content:""; position:absolute; inset:0; background:rgba(120,180,90,.5); }
+  .sq.check::after { content:""; position:absolute; inset:0; background:radial-gradient(circle, rgba(230,40,30,.85) 0%, rgba(230,40,30,.35) 55%, transparent 75%); }
+  .dot { position:absolute; left:50%; top:50%; width:28%; height:28%; transform:translate(-50%,-50%); border-radius:50%; background:rgba(30,20,10,.32); z-index:1; }
+  .ring { position:absolute; inset:6%; border-radius:50%; border:4px solid rgba(30,20,10,.32); z-index:1; }
+  .coord { position:absolute; font:700 10px/1 system-ui; opacity:.7; pointer-events:none; z-index:1; }
+  .sq.lt .coord { color:var(--dk); } .sq.dk .coord { color:var(--lt); }
+  .pieces { position:absolute; left:0; top:0; pointer-events:none; clip-path:inset(-60% 0 -12% 0); }
+  .pc { position:absolute; pointer-events:none; filter:drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+  .pc.anim { transition:left .18s ease-out, top .18s ease-out; }
+  .ghost { position:fixed; pointer-events:none; z-index:50; filter:drop-shadow(0 10px 8px rgba(0,0,0,.45)); }
+  /* side panel */
+  .side { flex:1; min-width:0; width:100%; max-width:390px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .status { font:700 18px/1.3 Georgia, serif; min-height:24px; }
+  .status.end { color:var(--gold); }
+  .sub { color:var(--mute); font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button.b, select { background:#2b241c; color:var(--ink); border:1px solid #4a3f31; border-radius:10px; padding:8px 12px; font:inherit; cursor:pointer; }
+  button.b:hover:not(:disabled) { border-color:var(--gold); }
+  button.b:disabled { opacity:.45; cursor:default; }
+  button.primary { background:var(--gold); color:#1a140c; border-color:var(--gold); font-weight:700; }
+  label.chk { display:flex; gap:6px; align-items:center; color:var(--mute); font-size:13.5px; cursor:pointer; }
+  .promo { display:none; } .promo.on { display:block; }
+  .promo .row button { padding:2px; width:64px; height:64px; display:grid; place-items:center; }
+  .promo img { width:84px; height:84px; margin-top:-14px; pointer-events:none; }
+  .moves { font:13.5px/1.6 ui-monospace, Consolas, monospace; max-height:180px; overflow:auto; color:#d9cdb8; }
+  .moves .pair { white-space:nowrap; display:inline-block; }
+  .moves span.n { color:var(--mute); margin-right:4px; }
+  .moves span.m { margin-right:10px; }
+  .moves span.cur { color:var(--gold); font-weight:700; }
+  @media (min-width:721px) { .side { min-width:280px; width:auto; } }
+  @media (max-width:720px) { .side { max-width:none; } }
+.arm { display:flex; flex-direction:column; gap:4px; flex:1; min-width:120px; }
+.arm span { font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.code { font:700 40px/1.1 Georgia, serif; letter-spacing:8px; color:var(--gold); margin:4px 0 6px; }
+.code-sm { color:var(--gold); letter-spacing:2px; }
+.code-in { background:#2b241c; color:var(--ink); border:1px solid #4a3f31; border-radius:10px; padding:8px 12px; font:700 16px system-ui; letter-spacing:4px; text-transform:uppercase; width:7.5em; }
+.code-in:focus { outline:none; border-color:var(--gold); }
+.err { color:#ef8f7a; font-size:13px; margin-top:8px; }
+.note { color:var(--gold); font-size:14px; margin-top:6px; }
+.sub.warn { color:#ef8f7a; }
+select:disabled { opacity:.6; cursor:default; }
+button.b:disabled { opacity:.45; cursor:default; }
+.sq.hint { box-shadow: inset 0 0 0 4px #6fd3a6; }
+.ch-camp { font:700 16px/1.3 Georgia, serif; }
+.ch-title { font:700 18px/1.25 Georgia, serif; color:var(--gold); }
+.ch-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+.ch-item { display:flex; align-items:center; gap:10px; background:#2b241c; border:1px solid #4a3f31; border-radius:10px; padding:8px 10px; color:var(--ink); font:inherit; cursor:pointer; text-align:left; }
+.ch-item:hover { border-color:var(--gold); }
+.ch-n { width:24px; height:24px; border-radius:50%; background:var(--line); display:grid; place-items:center; font-size:13px; color:var(--gold); flex:none; }
+.ch-name { flex:1; display:flex; flex-direction:column; } .ch-name small { color:var(--mute); font-size:12px; }
+.ch-stars { color:var(--gold); letter-spacing:1px; } .ch-stars i, .m-stars span { color:#4a3f31; font-style:normal; }
+.m-goal { background:#2b241c; border-left:3px solid var(--gold); border-radius:6px; padding:8px 10px; font-size:14px; }
+.modal { position:fixed; inset:0; background:rgba(10,8,5,.72); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+.modal.on { display:flex; }
+.modal .sheet { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 18px 16px; max-width:460px; width:100%; max-height:90vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.modal h2 { font:700 26px/1.15 Georgia, serif; margin:2px 0 8px; color:var(--gold); }
+.modal p { margin:8px 0; line-height:1.5; }
+.m-year { color:var(--mute); font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+.m-you { font-size:14px; opacity:.85; }
+.m-stars { font-size:34px; color:var(--gold); letter-spacing:4px; line-height:1; margin:6px 0 2px; }
+.m-win { font:700 20px Georgia, serif; } .m-sub { color:var(--mute); font-size:13px; margin-top:10px; text-transform:uppercase; letter-spacing:.06em; }
+.m-fail { font:700 17px Georgia, serif; color:#ef8f7a; }
+
+.arm select { width:100%; }
+/* screens */
+header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+header h1 { grid-column:2; text-align:center; } .hdr-r { grid-column:3; justify-self:end; } .menu-btn { grid-column:1; justify-self:start; white-space:nowrap; }
+body[data-view="home"] header h1 { visibility:hidden; }
+.home { width:100%; max-width:460px; display:flex; flex-direction:column; align-items:center; margin-top:-6px; }
+.hero { position:relative; width:300px; height:160px; margin-bottom:-8px; }
+.hero img { position:absolute; bottom:0; width:170px; height:170px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.hero .h1i { left:-20px; bottom:-8px; width:145px; height:145px; } .hero .h3i { right:-20px; bottom:-8px; width:145px; height:145px; } .hero .h2i { left:65px; z-index:1; }
+body[data-view="home"] .home::before { content:"Chess Across Ages"; font:700 34px/1.1 Georgia, serif; margin:2px 0 2px; order:-1; }
+.tagline { color:var(--mute); margin:10px 0 10px; text-align:center; }
+.menu { display:flex; flex-direction:column; gap:8px; width:100%; }
+button.big { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:9px 16px; font:inherit; cursor:pointer; text-align:left; }
+button.big b { font:700 18px/1.2 Georgia, serif; } button.big small { color:var(--mute); font-size:13px; }
+button.big:hover { border-color:var(--gold); }
+button.big.primary { background:var(--gold); color:#1a140c; border-color:var(--gold); font:700 18px/1.2 Georgia, serif; }
+button.big.primary small { color:#3a2c18; font:13px system-ui, sans-serif; }
+.ver { margin-top:8px; }
+.screen-title { font:700 24px/1.15 Georgia, serif; margin:0 0 2px; color:var(--gold); }
+button.wide { width:100%; padding:12px; font-size:16px; }
+body:not([data-view="game"]) .side { max-width:460px; width:100%; flex:none; }
+body[data-view="home"] .side { display:none; }
+.card-h { display:none; }
+button.big.quiet { background:transparent; border-style:dashed; padding:7px 16px; } button.big.quiet b { font-size:15px; }
+.about p { margin:6px 0 10px; line-height:1.5; } .about h3 { font:700 17px Georgia, serif; color:var(--gold); margin:14px 0 2px; }
+.stat { display:flex; gap:10px; align-items:flex-start; } .stat-txt { flex:1; min-width:0; }
+.ctl { display:flex; flex-direction:column; gap:6px; flex:none; } button.sm { padding:5px 10px; font-size:13px; }
+.hdr-r { flex-wrap:nowrap; } header h1 { white-space:nowrap; }
+.moves { max-height:110px; }
+@media (max-width:720px) {
+  .app { gap:12px; padding-top:10px; }
+  header h1 { font-size:19px; }
+  body[data-view="game"] .side { gap:8px; }
+  body[data-view="game"] .card { padding:10px 12px; }
+  .moves { max-height:52px; }
+}
+.bubble { position:absolute; left:50%; top:4px; transform:translate(-50%,-8px); opacity:0; pointer-events:none; z-index:20; background:#2b241c; color:var(--ink); border:1px solid var(--gold); border-radius:14px; padding:6px 14px; font:700 15px Georgia, serif; white-space:nowrap; transition:opacity .2s, transform .2s; box-shadow:0 6px 20px rgba(0,0,0,.45); }
+.bubble.on { opacity:1; transform:translate(-50%,0); } .bubble.me { border-color:#4a3f31; color:var(--mute); }
+.sigs { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .sigs .b { padding:6px 10px; font-size:13.5px; }
+.toast { position:fixed; left:50%; bottom:18px; transform:translate(-50%,20px); opacity:0; pointer-events:none; z-index:60; background:var(--gold); color:#1a140c; font-weight:700; border-radius:12px; padding:10px 16px; box-shadow:0 10px 30px rgba(0,0,0,.5); transition:opacity .25s, transform .25s; max-width:92vw; text-align:center; }
+.toast.on { opacity:1; transform:translate(-50%,0); }
+.col-h { margin:12px 0 6px; font:700 14px Georgia, serif; }
+.col-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.col-item { display:flex; align-items:center; gap:8px; background:#2b241c; border:1px solid #4a3f31; border-radius:10px; padding:6px 8px; color:var(--ink); font:inherit; font-size:13.5px; cursor:pointer; text-align:left; min-width:0; }
+.col-item:hover:not(:disabled) { border-color:var(--gold); } .col-item.on { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.col-item:disabled { cursor:default; opacity:.6; }
+.col-name { display:flex; flex-direction:column; min-width:0; } .col-name small { color:var(--mute); font-size:11.5px; line-height:1.25; }
+.col-item.on small { color:var(--gold); }
+.sw { display:grid; grid-template-columns:1fr 1fr; width:26px; height:26px; border-radius:5px; overflow:hidden; flex:none; } .sw i { display:block; }
+.sw2 { display:flex; flex:none; } .sw-pc { width:30px; height:30px; margin:-4px -5px 0 -5px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="lang menu-btn" data-go="home" data-views="game bot pass online challenges collection about">☰ <span data-t="menu"></span></button>
+    <h1>Chess Across <span>Ages</span></h1>
+    <div class="row hdr-r"><button class="lang" id="snd" aria-label="sound">🔊</button><button class="lang" id="lang">PT</button></div>
+  </header>
+
+  <section class="home" id="home" data-views="home">
+    <div class="hero">
+      <img src="armies/nordic/king-dark.png" alt="" class="h1i"><img src="armies/roman/king-light.png" alt="" class="h2i"><img src="armies/carthage/king-dark.png" alt="" class="h3i">
+    </div>
+    <p class="tagline" data-t="tagline"></p>
+    <div class="menu">
+      <button class="big primary" id="continue"></button>
+      <button class="big" data-go="bot"><b data-t="home_bot"></b><small data-t="home_bot_s"></small></button>
+      <button class="big" data-go="online"><b data-t="online"></b><small data-t="home_online_s"></small></button>
+      <button class="big" data-go="pass"><b data-t="pass"></b><small data-t="home_pass_s"></small></button>
+      <button class="big" data-go="challenges"><b data-t="challenges"></b><small id="homeChSub"></small></button>
+      <button class="big" data-go="collection"><b data-t="collection"></b><small id="homeColSub"></small></button>
+      <button class="big quiet" data-go="about"><b data-t="about"></b><small data-t="home_about_s"></small></button>
+    </div>
+    <div class="sub ver">v0.9</div>
+  </section>
+
+  <div class="boardwrap" id="wrap" data-views="game"><div class="board" id="board"></div><div class="pieces" id="pieces"></div><div class="bubble" id="bubble" aria-live="polite"></div></div>
+  <div class="side">
+    <h2 class="screen-title" id="screenTitle" data-views="bot pass online challenges collection about"></h2>
+    <div class="card stat" data-views="game">
+      <div class="stat-txt"><div class="status" id="status"></div><div class="sub" id="substatus"></div></div>
+      <div class="ctl"><button class="b sm" id="undo" data-t="undo"></button><button class="b sm" id="flipBtn" data-t="flip"></button></div>
+    </div>
+    <div class="card promo" id="promo" data-views="game">
+      <div class="sub" data-t="promote"></div>
+      <div class="row" id="promoRow" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="online" data-views="game online"></div>
+    <div class="card" id="challenges" data-views="game challenges"></div>
+    <div class="card" id="newCard" data-views="bot pass">
+      <div class="sub" data-t="armies" style="margin-bottom:8px"></div>
+      <div class="row">
+        <label class="arm"><span data-t="white"></span><select id="armyw"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option></select></label>
+        <label class="arm"><span data-t="black"></span><select id="armyb"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option></select></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="arm" id="modeWrap"><span data-t="iPlay"></span><select id="mode"><option value="bot-w" data-t="white"></option><option value="bot-b" data-t="black"></option><option value="pass" id="optPass" data-t="pass"></option></select></label>
+        <label class="arm" id="levelWrap"><span data-t="botLevel"></span><select id="level"><option value="beginner" data-t="beginner"></option><option value="easy" data-t="easy"></option><option value="medium" data-t="medium"></option></select></label>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <label class="chk" id="autoFlipWrap"><input type="checkbox" id="autoFlip"> <span data-t="autoflip"></span></label>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="b primary wide" id="new" data-t="start"></button></div>
+    </div>
+    <div class="card" id="collection" data-views="collection"></div>
+    <div class="card about" id="about" data-views="about"></div>
+    <div class="card" data-views="game">
+      <div class="sub" data-t="moves" style="margin-bottom:6px"></div>
+      <div class="moves" id="moves"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet"></div></div>
+<script src="vendor/chess.js"></script>
+<script src="src/bot.js"></script>
+<script src="src/net.js"></script>
+<script src="src/scenarios.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
