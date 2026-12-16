@@ -54,7 +54,7 @@
     failMoves: ['Out of moves: the moment has passed.', 'Acabaram os lances: o momento passou.'], failBehind: ['You lost more pieces than the enemy.', 'Você perdeu mais peças que o inimigo.'],
     tipHint: ['Tip: the Hint button shows a good move (it costs one star).', 'Dica: o botão Dica mostra um bom lance (custa uma estrela).'],
     challengeSub: ['Challenge · {t}', 'Desafio · {t}'], starsLine: ['{n} of {m} stars', '{n} de {m} estrelas'],
-    carthage: ['Carthage', 'Cartago'], ottoman: ['Ottomans', 'Otomanos'], france: ['Napoleonic France', 'França napoleônica'],
+    carthage: ['Carthage', 'Cartago'], ottoman: ['Ottomans', 'Otomanos'], france: ['Napoleonic France', 'França napoleônica'], britain: ['Britain', 'Grã-Bretanha'],
     sig_hello: ['Hello!', 'Olá!'], sig_goodluck: ['Good luck!', 'Boa sorte!'], sig_nicemove: ['Nice move!', 'Belo lance!'],
     sig_wellplayed: ['Well played!', 'Bem jogado!'], sig_thanks: ['Thanks!', 'Obrigado!'], sig_oops: ['Oops!', 'Ops!'],
     signals: ['Quick messages', 'Mensagens rápidas'], hideSignals: ["Hide the opponent's messages", 'Esconder as mensagens do adversário'],
@@ -73,8 +73,8 @@
     about1: ['Chess Across Ages is normal chess, played with the armies of history. Every piece is a hand-made miniature: Viking jarls and longships, Roman legionaries, Hannibal and his war elephants.',
              'Chess Across Ages é xadrez normal, jogado com os exércitos da história. Cada peça é uma miniatura feita à mão: jarls vikings e drakares, legionários romanos, Aníbal e seus elefantes de guerra.'],
     about2h: ['Still expanding', 'Ainda em expansão'],
-    about2: ['The game keeps growing. On the way: more empires and countries (Britain, Prussia, Russia, China and others), each with its own pieces, colours and sounds, and new history campaigns: small real battles you play out on the board.',
-             'O jogo continua crescendo. A caminho: mais impérios e países (a Grã-Bretanha, a Prússia, a Rússia, a China e outros), cada um com suas próprias peças, cores e sons, e novas campanhas históricas: pequenas batalhas reais que você joga no tabuleiro.'],
+    about2: ['The game keeps growing. On the way: more empires and countries (Prussia, Russia, Poland, Japan, China and others), each with its own pieces, colours and sounds, and new history campaigns: small real battles you play out on the board.',
+             'O jogo continua crescendo. A caminho: mais impérios e países (a Prússia, a Rússia, a Polônia, o Japão, a China e outros), cada um com suas próprias peças, cores e sons, e novas campanhas históricas: pequenas batalhas reais que você joga no tabuleiro.'],
     about3h: ['Ideas are welcome', 'Ideias são bem-vindas'],
     about3: ['Which empire, country or battle would you like to see next? Leave your idea in the comments on the game\'s itch.io page. Every suggestion is read.',
              'Qual império, país ou batalha você gostaria de ver depois? Deixe sua ideia nos comentários da página do jogo no itch.io. Toda sugestão é lida.'],
@@ -85,7 +85,7 @@
     unlockedX: ['Unlocked: {x}!', 'Desbloqueado: {x}!'], chosen: ['In use', 'Em uso'],
     b_walnut: ['Walnut', 'Nogueira'], b_marble: ['Marble', 'Mármore'], b_birch: ['Birch & pine', 'Bétula e pinho'],
     b_sandstone: ['Sandstone', 'Arenito'], b_slate: ['Slate', 'Ardósia'], b_tyrian: ['Tyrian purple', 'Púrpura de Tiro'],
-    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'], st_crimson: ['Topkapı crimson', 'Carmesim de Topkapı'], st_imperial: ['Imperial red', 'Vermelho imperial'],
+    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'], st_crimson: ['Topkapı crimson', 'Carmesim de Topkapı'], st_imperial: ['Imperial red', 'Vermelho imperial'], st_parade: ['Parade scarlet', 'Escarlate de desfile'],
     altPieces: ['Pieces', 'Peças'], pc_vizier: ['Grand Vizier (queen)', 'Grão-Vizir (rainha)'], pc_sultana: ['Sultana (queen)', 'Sultana (rainha)'],
     req_wins1: ['Win a game (bot or online)', 'Vença uma partida (bot ou online)'], req_wins: ['Win {n} games (bot or online)', 'Vença {n} partidas (bot ou online)'],
     req_stars: ['Earn {n} challenge stars', 'Ganhe {n} estrelas nos desafios'], req_medium: ['Beat the Medium bot', 'Vença o bot Médio'],
@@ -102,7 +102,7 @@
   const NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const SKIN = { w: 'light', b: 'dark' };
   const UNIT = 1 / 2.3, GROUND = 0.8647;            // shared camera framing of every render
-  const ARMIES = ['nordic', 'roman', 'carthage', 'ottoman', 'france'];                // folder names under armies/
+  const ARMIES = ['nordic', 'roman', 'carthage', 'ottoman', 'france', 'britain'];                // folder names under armies/
   const shown = a => (ARMIES.includes(a) ? a : 'nordic');      // an army whose pictures aren't made yet borrows the Nordic set
   // an unlocked alternative colour set for an army is drawn from <piece>-light2.png / -dark2.png
   // alternative pieces a player can pick instead of the standard one (free, no unlock): army -> { piece letter: [standard id, alt id, alt file name] }
@@ -319,6 +319,11 @@
       capture: x => { noise(x, { type: 'lowpass', freq: 180, dur: 0.5, vol: 0.7 }); tone(x, { f: 70, f2: 38, dur: 0.55, vol: 0.45 }); noise(x, { type: 'highpass', freq: 3000, dur: 0.06, vol: 0.1 }); },
       check: x => { for (let i = 0; i < 5; i++) noise(x, { freq: 2600, q: 1.2, dur: 0.04, vol: 0.22, t0: i * 0.045 }); tone(x, { f: 392, type: 'triangle', dur: 0.16, vol: 0.12, t0: 0.24 }); tone(x, { f: 523, type: 'triangle', dur: 0.42, vol: 0.13, t0: 0.4 }); },
     },
+    britain: {  // redcoats: firm drum tap, musket volley, Highland bagpipes
+      move: 1000,
+      capture: x => { for (let i = 0; i < 3; i++) noise(x, { type: 'highpass', freq: 1500 + i * 400, dur: 0.09, vol: 0.32, t0: i * 0.035 }); noise(x, { type: 'lowpass', freq: 300, dur: 0.25, vol: 0.3, t0: 0.03 }); },
+      check: x => { tone(x, { f: 110, type: 'sawtooth', dur: 0.9, vol: 0.05, filter: 900, attack: 0.05 }); tone(x, { f: 440, type: 'square', dur: 0.2, vol: 0.05, filter: 2400 }); tone(x, { f: 494, type: 'square', dur: 0.2, vol: 0.05, filter: 2400, t0: 0.2 }); tone(x, { f: 587, type: 'square', dur: 0.45, vol: 0.05, filter: 2400, t0: 0.4 }); },
+    },
   };
   function sfx(kind, army) {
     if (!soundOn) return;
@@ -350,7 +355,7 @@
     { id: 'slate', lt: '#cfd3d8', dk: '#5d6773', need: { medium: 1 } },
     { id: 'tyrian', lt: '#eadbd0', dk: '#7b5568', need: { stars: 15 } },
   ];
-  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea', ottoman: 'crimson', france: 'imperial' };         // each army's unlockable colour set
+  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea', ottoman: 'crimson', france: 'imperial', britain: 'parade' };         // each army's unlockable colour set
   const STYLE_NEED = 3;                                                            // wins with that army
   function getStats() { try { return JSON.parse(localStorage.getItem(STATS) || '{}') || {}; } catch (e) { return {}; } }
   const totalStars = () => Object.values(getStars()).reduce((x, n) => x + (+n || 0), 0);
