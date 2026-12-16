@@ -1,4 +1,4 @@
-// Chess Across Ages v0.9: playable chess, Nordic/Roman/Carthage armies, online play (room code or quick match), history challenges.
+// Chess Across Ages v1.0.1: playable chess, six history armies, online play (room code or quick match), history challenges.
 (function () {
   'use strict';
   // ---------- text (EN / PT) ----------
