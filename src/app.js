@@ -54,7 +54,7 @@
     failMoves: ['Out of moves: the moment has passed.', 'Acabaram os lances: o momento passou.'], failBehind: ['You lost more pieces than the enemy.', 'Você perdeu mais peças que o inimigo.'],
     tipHint: ['Tip: the Hint button shows a good move (it costs one star).', 'Dica: o botão Dica mostra um bom lance (custa uma estrela).'],
     challengeSub: ['Challenge · {t}', 'Desafio · {t}'], starsLine: ['{n} of {m} stars', '{n} de {m} estrelas'],
-    carthage: ['Carthage', 'Cartago'], ottoman: ['Ottomans', 'Otomanos'],
+    carthage: ['Carthage', 'Cartago'], ottoman: ['Ottomans', 'Otomanos'], france: ['Napoleonic France', 'França napoleônica'],
     sig_hello: ['Hello!', 'Olá!'], sig_goodluck: ['Good luck!', 'Boa sorte!'], sig_nicemove: ['Nice move!', 'Belo lance!'],
     sig_wellplayed: ['Well played!', 'Bem jogado!'], sig_thanks: ['Thanks!', 'Obrigado!'], sig_oops: ['Oops!', 'Ops!'],
     signals: ['Quick messages', 'Mensagens rápidas'], hideSignals: ["Hide the opponent's messages", 'Esconder as mensagens do adversário'],
@@ -73,8 +73,8 @@
     about1: ['Chess Across Ages is normal chess, played with the armies of history. Every piece is a hand-made miniature: Viking jarls and longships, Roman legionaries, Hannibal and his war elephants.',
              'Chess Across Ages é xadrez normal, jogado com os exércitos da história. Cada peça é uma miniatura feita à mão: jarls vikings e drakares, legionários romanos, Aníbal e seus elefantes de guerra.'],
     about2h: ['Still expanding', 'Ainda em expansão'],
-    about2: ['The game keeps growing. On the way: more empires and countries (the Ottomans, China, Napoleonic France, Britain and others), each with its own pieces, colours and sounds, and new history campaigns: small real battles you play out on the board.',
-             'O jogo continua crescendo. A caminho: mais impérios e países (os otomanos, a China, a França de Napoleão, a Grã-Bretanha e outros), cada um com suas próprias peças, cores e sons, e novas campanhas históricas: pequenas batalhas reais que você joga no tabuleiro.'],
+    about2: ['The game keeps growing. On the way: more empires and countries (Britain, Prussia, Russia, China and others), each with its own pieces, colours and sounds, and new history campaigns: small real battles you play out on the board.',
+             'O jogo continua crescendo. A caminho: mais impérios e países (a Grã-Bretanha, a Prússia, a Rússia, a China e outros), cada um com suas próprias peças, cores e sons, e novas campanhas históricas: pequenas batalhas reais que você joga no tabuleiro.'],
     about3h: ['Ideas are welcome', 'Ideias são bem-vindas'],
     about3: ['Which empire, country or battle would you like to see next? Leave your idea in the comments on the game\'s itch.io page. Every suggestion is read.',
              'Qual império, país ou batalha você gostaria de ver depois? Deixe sua ideia nos comentários da página do jogo no itch.io. Toda sugestão é lida.'],
@@ -85,7 +85,7 @@
     unlockedX: ['Unlocked: {x}!', 'Desbloqueado: {x}!'], chosen: ['In use', 'Em uso'],
     b_walnut: ['Walnut', 'Nogueira'], b_marble: ['Marble', 'Mármore'], b_birch: ['Birch & pine', 'Bétula e pinho'],
     b_sandstone: ['Sandstone', 'Arenito'], b_slate: ['Slate', 'Ardósia'], b_tyrian: ['Tyrian purple', 'Púrpura de Tiro'],
-    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'], st_crimson: ['Topkapı crimson', 'Carmesim de Topkapı'],
+    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'], st_crimson: ['Topkapı crimson', 'Carmesim de Topkapı'], st_imperial: ['Imperial red', 'Vermelho imperial'],
     altPieces: ['Pieces', 'Peças'], pc_vizier: ['Grand Vizier (queen)', 'Grão-Vizir (rainha)'], pc_sultana: ['Sultana (queen)', 'Sultana (rainha)'],
     req_wins1: ['Win a game (bot or online)', 'Vença uma partida (bot ou online)'], req_wins: ['Win {n} games (bot or online)', 'Vença {n} partidas (bot ou online)'],
     req_stars: ['Earn {n} challenge stars', 'Ganhe {n} estrelas nos desafios'], req_medium: ['Beat the Medium bot', 'Vença o bot Médio'],
@@ -102,7 +102,7 @@
   const NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const SKIN = { w: 'light', b: 'dark' };
   const UNIT = 1 / 2.3, GROUND = 0.8647;            // shared camera framing of every render
-  const ARMIES = ['nordic', 'roman', 'carthage', 'ottoman'];                // folder names under armies/
+  const ARMIES = ['nordic', 'roman', 'carthage', 'ottoman', 'france'];                // folder names under armies/
   const shown = a => (ARMIES.includes(a) ? a : 'nordic');      // an army whose pictures aren't made yet borrows the Nordic set
   // an unlocked alternative colour set for an army is drawn from <piece>-light2.png / -dark2.png
   // alternative pieces a player can pick instead of the standard one (free, no unlock): army -> { piece letter: [standard id, alt id, alt file name] }
@@ -314,6 +314,11 @@
       capture: x => { tone(x, { f: 110, f2: 62, dur: 0.4, vol: 0.5 }); noise(x, { type: 'highpass', freq: 5200, dur: 0.35, vol: 0.12, t0: 0.02 }); },
       check: x => { tone(x, { f: 440, f2: 466, type: 'sawtooth', dur: 0.22, vol: 0.07, filter: 2600 }); tone(x, { f: 523, f2: 494, type: 'sawtooth', dur: 0.45, vol: 0.08, filter: 2600, t0: 0.2 }); tone(x, { f: 98, f2: 70, dur: 0.3, vol: 0.35, t0: 0.2 }); },
     },
+    france: {   // Grande Armée: crisp boot step, cannon boom, snare roll + bugle call
+      move: 1300,
+      capture: x => { noise(x, { type: 'lowpass', freq: 180, dur: 0.5, vol: 0.7 }); tone(x, { f: 70, f2: 38, dur: 0.55, vol: 0.45 }); noise(x, { type: 'highpass', freq: 3000, dur: 0.06, vol: 0.1 }); },
+      check: x => { for (let i = 0; i < 5; i++) noise(x, { freq: 2600, q: 1.2, dur: 0.04, vol: 0.22, t0: i * 0.045 }); tone(x, { f: 392, type: 'triangle', dur: 0.16, vol: 0.12, t0: 0.24 }); tone(x, { f: 523, type: 'triangle', dur: 0.42, vol: 0.13, t0: 0.4 }); },
+    },
   };
   function sfx(kind, army) {
     if (!soundOn) return;
@@ -345,7 +350,7 @@
     { id: 'slate', lt: '#cfd3d8', dk: '#5d6773', need: { medium: 1 } },
     { id: 'tyrian', lt: '#eadbd0', dk: '#7b5568', need: { stars: 15 } },
   ];
-  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea', ottoman: 'crimson' };         // each army's unlockable colour set
+  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea', ottoman: 'crimson', france: 'imperial' };         // each army's unlockable colour set
   const STYLE_NEED = 3;                                                            // wins with that army
   function getStats() { try { return JSON.parse(localStorage.getItem(STATS) || '{}') || {}; } catch (e) { return {}; } }
   const totalStars = () => Object.values(getStars()).reduce((x, n) => x + (+n || 0), 0);
@@ -436,10 +441,10 @@
     const b = BOARDS.find(x => x.id === S.board && unlocked('board-' + x.id)) || BOARDS[0];
     document.documentElement.style.setProperty('--lt', b.lt); document.documentElement.style.setProperty('--dk', b.dk);
   }
-  let lastColKey = '';
+  let lastColKey = '', colArmy = '';   // which army's colours the Collection shows (starts on White's army)
   function drawCollection() {
     const box = $('collection');
-    const st = getStats(), key = JSON.stringify([lang, S.board, S.style, S.alt, st, totalStars()]);
+    const st = getStats(), key = JSON.stringify([lang, S.board, S.style, S.alt, colArmy, S.army.w, st, totalStars()]);
     if (key === lastColKey) return; lastColKey = key;
     const item = (kind, id, label, sw, on, open, need) =>
       `<button class="col-item${on ? ' on' : ''}" data-col="${kind}" data-id="${id}"${open ? '' : ' disabled'}>${sw}<span class="col-name">${esc(label)}<small>${esc(on ? t('chosen') : open ? '' : '🔒 ' + need)}</small></span></button>`;
@@ -449,22 +454,25 @@
       const sw = `<span class="sw"><i style="background:${b.lt}"></i><i style="background:${b.dk}"></i><i style="background:${b.dk}"></i><i style="background:${b.lt}"></i></span>`;
       h += item('board', b.id, t('b_' + b.id), sw, S.board === b.id, unlocked('board-' + b.id), needText('board-' + b.id));
     }
-    h += `</div><div class="col-h">${esc(t('styles'))}</div><div class="col-grid">`;
-    for (const army of ARMIES) {
-      const alt = S.style[army] === 'alt' && unlocked('style-' + army), open = unlocked('style-' + army);
+    // army colours (and alternative pieces): one army at a time, picked from a list, so the page stays the same height however many armies there are
+    const ca = ARMIES.includes(colArmy) ? colArmy : shown(S.army.w);
+    const opts = ARMIES.map(a => `<option value="${a}"${a === ca ? ' selected' : ''}>${esc(t(a))}${unlocked('style-' + a) ? '' : ' 🔒'}</option>`).join('');
+    h += `</div><div class="col-h col-hrow">${esc(t('styles'))}<select id="colArmy" aria-label="${esc(t('styles'))}">${opts}</select></div><div class="col-grid">`;
+    {
+      const army = ca, alt = S.style[army] === 'alt' && unlocked('style-' + army), open = unlocked('style-' + army);
       const pic = v => `<img class="sw-pc" src="armies/${army}/king-light${v}.png" alt=""><img class="sw-pc" src="armies/${army}/king-dark${v}.png" alt="">`;
-      h += item('style', army + ':std', t(army), `<span class="sw2">${pic('')}</span>`, !alt, true, '');
+      h += item('style', army + ':std', t('st_std'), `<span class="sw2">${pic('')}</span>`, !alt, true, '');
       h += item('style', army + ':alt', t('st_' + STYLES[army]), `<span class="sw2">${pic('2')}</span>`, alt, open, needText('style-' + army));
-    }
-    h += `</div><div class="col-h">${esc(t('altPieces'))}</div><div class="col-grid">`;
-    for (const army in ALT_PIECES) for (const ty in ALT_PIECES[army]) {
-      const [std, alt, file] = ALT_PIECES[army][ty], on = !!(S.alt[army]);
-      const pic = f => `<img class="sw-pc" src="armies/${army}/${f}-light.png" alt=""><img class="sw-pc" src="armies/${army}/${f}-dark.png" alt="">`;
-      h += item('alt', 'pc-' + army + ':std', t('pc_' + std), `<span class="sw2">${pic(NAME[ty])}</span>`, !on, true, '');
-      h += item('alt', 'pc-' + army + ':alt', t('pc_' + alt), `<span class="sw2">${pic(file)}</span>`, on, true, '');
+      for (const ty in (ALT_PIECES[army] || {})) {
+        const [std, altId, file] = ALT_PIECES[army][ty], on = !!(S.alt[army]);
+        const pp = f => `<img class="sw-pc" src="armies/${army}/${f}-light.png" alt=""><img class="sw-pc" src="armies/${army}/${f}-dark.png" alt="">`;
+        h += item('alt', 'pc-' + army + ':std', t('pc_' + std), `<span class="sw2">${pp(NAME[ty])}</span>`, !on, true, '');
+        h += item('alt', 'pc-' + army + ':alt', t('pc_' + altId), `<span class="sw2">${pp(file)}</span>`, on, true, '');
+      }
     }
     box.innerHTML = h + '</div>';
   }
+  $('collection').addEventListener('change', e => { if (e.target.id === 'colArmy') { colArmy = e.target.value; drawCollection(); } }, true);
   $('collection').addEventListener('click', e => {
     const b = e.target.closest('[data-col]'); if (!b || b.disabled) return;
     if (b.dataset.col === 'board') S.board = b.dataset.id;
