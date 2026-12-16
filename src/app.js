@@ -3,6 +3,7 @@
   'use strict';
   // ---------- text (EN / PT) ----------
   const STR = {
+    card: ['Battle card', 'Cartão'], cardMoves: ['{n} moves', '{n} lances'], cardSaved: ['Battle card saved to your downloads', 'Cartão salvo nos seus downloads'], cardFail: ['Could not save the picture here. Try the online version of the game.', 'Não deu para salvar a imagem aqui. Tente a versão online do jogo.'],
     undo: ['Undo', 'Desfazer'], flip: ['Flip board', 'Virar tabuleiro'], newgame: ['New game', 'Novo jogo'],
     m_botw: ['Vs bot, I play white', 'Contra o bot, jogo de brancas'], m_botb: ['Vs bot, I play black', 'Contra o bot, jogo de pretas'],
     m_pass: ['Two players, one device', 'Dois jogadores, um aparelho'], beginner: ['Beginner', 'Iniciante'], easy: ['Easy', 'Fácil'], medium: ['Medium', 'Médio'],
@@ -10,7 +11,7 @@
     promote: ['Promote your pawn to:', 'Promover o peão para:'], armies: ['Armies', 'Exércitos'], nordic: ['Nordic', 'Nórdico'], roman: ['Roman', 'Romano'],
     white: ['White', 'Brancas'], black: ['Black', 'Pretas'],
     yourMove: ['Your move', 'Sua vez'], toMove: ['{s} to move', 'Vez das {s}'], thinking: ['The bot is thinking…', 'O bot está pensando…'],
-    check: ['Check!', 'Xeque!'], mate: ['Checkmate. {s} win!', 'Xeque-mate. {s} vencem!'],
+    check: ['Check!', 'Xeque!'], mate: ['Checkmate. {s} wins!', 'Xeque-mate. {s} vencem!'],
     youWin: ['Checkmate. You win!', 'Xeque-mate. Você venceu!'], youLose: ['Checkmate. The bot wins.', 'Xeque-mate. O bot venceu.'],
     stalemate: ['Stalemate: a draw.', 'Afogamento: empate.'], threefold: ['Draw by repetition.', 'Empate por repetição.'],
     fifty: ['Draw: 50 moves without a capture or pawn move.', 'Empate: 50 lances sem captura ou movimento de peão.'],
@@ -50,10 +51,10 @@
     victory: ['Victory!', 'Vitória!'], whatHappened: ['What really happened', 'O que aconteceu de verdade'],
     next: ['Next battle', 'Próxima batalha'], close: ['Close', 'Fechar'], tryAgain: ['Try again', 'Tentar de novo'],
     failMated: ['Your king was checkmated.', 'Seu rei levou xeque-mate.'], failDraw: ['The game ended in a draw.', 'O jogo terminou empatado.'],
-    failMoves: ['Out of moves: the moment has passed.', 'Acabaram os lances: o momento passou.'], failBehind: ['You lost more pieces than Carthage.', 'Você perdeu mais peças que Cartago.'],
+    failMoves: ['Out of moves: the moment has passed.', 'Acabaram os lances: o momento passou.'], failBehind: ['You lost more pieces than the enemy.', 'Você perdeu mais peças que o inimigo.'],
     tipHint: ['Tip: the Hint button shows a good move (it costs one star).', 'Dica: o botão Dica mostra um bom lance (custa uma estrela).'],
     challengeSub: ['Challenge · {t}', 'Desafio · {t}'], starsLine: ['{n} of {m} stars', '{n} de {m} estrelas'],
-    carthage: ['Carthage', 'Cartago'],
+    carthage: ['Carthage', 'Cartago'], ottoman: ['Ottomans', 'Otomanos'],
     sig_hello: ['Hello!', 'Olá!'], sig_goodluck: ['Good luck!', 'Boa sorte!'], sig_nicemove: ['Nice move!', 'Belo lance!'],
     sig_wellplayed: ['Well played!', 'Bem jogado!'], sig_thanks: ['Thanks!', 'Obrigado!'], sig_oops: ['Oops!', 'Ops!'],
     signals: ['Quick messages', 'Mensagens rápidas'], hideSignals: ["Hide the opponent's messages", 'Esconder as mensagens do adversário'],
@@ -84,10 +85,11 @@
     unlockedX: ['Unlocked: {x}!', 'Desbloqueado: {x}!'], chosen: ['In use', 'Em uso'],
     b_walnut: ['Walnut', 'Nogueira'], b_marble: ['Marble', 'Mármore'], b_birch: ['Birch & pine', 'Bétula e pinho'],
     b_sandstone: ['Sandstone', 'Arenito'], b_slate: ['Slate', 'Ardósia'], b_tyrian: ['Tyrian purple', 'Púrpura de Tiro'],
-    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'],
+    st_std: ['Standard', 'Padrão'], st_frost: ['Frost & iron', 'Gelo e ferro'], st_bronze: ['Bronze legion', 'Legião de bronze'], st_sea: ['Sea traders', 'Mercadores do mar'], st_crimson: ['Topkapı crimson', 'Carmesim de Topkapı'],
+    altPieces: ['Pieces', 'Peças'], pc_vizier: ['Grand Vizier (queen)', 'Grão-Vizir (rainha)'], pc_sultana: ['Sultana (queen)', 'Sultana (rainha)'],
     req_wins1: ['Win a game (bot or online)', 'Vença uma partida (bot ou online)'], req_wins: ['Win {n} games (bot or online)', 'Vença {n} partidas (bot ou online)'],
     req_stars: ['Earn {n} challenge stars', 'Ganhe {n} estrelas nos desafios'], req_medium: ['Beat the Medium bot', 'Vença o bot Médio'],
-    req_army: ['Win {n} games with the {a} army', 'Vença {n} partidas com o exército {a}'],
+    req_army: ['Win {n} games as {a}', 'Vença {n} partidas como {a}'],
     err_notfound: ['No room with that code. Check the letters.', 'Nenhuma sala com esse código. Confira as letras.'],
     err_offline: ['No internet connection.', 'Sem conexão com a internet.'], err_server: ['Could not reach the online server. Try again.', 'Não foi possível conectar ao servidor. Tente de novo.'],
     err_taken: ['Could not reopen the room. Create a new one.', 'Não foi possível reabrir a sala. Crie uma nova.'], err_full: ['That room already has two players.', 'Essa sala já tem dois jogadores.'],
@@ -100,14 +102,17 @@
   const NAME = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
   const SKIN = { w: 'light', b: 'dark' };
   const UNIT = 1 / 2.3, GROUND = 0.8647;            // shared camera framing of every render
-  const ARMIES = ['nordic', 'roman', 'carthage'];                // folder names under armies/
+  const ARMIES = ['nordic', 'roman', 'carthage', 'ottoman'];                // folder names under armies/
   const shown = a => (ARMIES.includes(a) ? a : 'nordic');      // an army whose pictures aren't made yet borrows the Nordic set
   // an unlocked alternative colour set for an army is drawn from <piece>-light2.png / -dark2.png
+  // alternative pieces a player can pick instead of the standard one (free, no unlock): army -> { piece letter: [standard id, alt id, alt file name] }
+  const ALT_PIECES = { ottoman: { q: ['vizier', 'sultana', 'sultana'] } };
+  const pieceFile = (army, type) => (S.alt && S.alt[army] && ALT_PIECES[army] && ALT_PIECES[army][type] ? ALT_PIECES[army][type][2] : NAME[type]);
   const styleOf = army => (S.style && S.style[army] === 'alt' && unlocked('style-' + army) ? '2' : '');
-  const src = (type, color) => `armies/${shown(S.army[color])}/${NAME[type]}-${SKIN[color]}${styleOf(shown(S.army[color]))}.png`;
+  const src = (type, color) => `armies/${shown(S.army[color])}/${pieceFile(shown(S.army[color]), type)}-${SKIN[color]}${styleOf(shown(S.army[color]))}.png`;
 
   // ---------- state ----------
-  const S = { scn: null, army: { w: 'roman', b: 'nordic' }, onlineArmy: 'roman', onlineColour: 'random', mode: 'bot-w', level: 'beginner', autoFlip: false, flipped: false, sel: null, pending: null, thinking: false, botTimer: 0, anim: null, board: 'walnut', style: {}, hideSig: false, ended: false, view: 'home' };
+  const S = { scn: null, army: { w: 'roman', b: 'nordic' }, onlineArmy: 'roman', onlineColour: 'random', mode: 'bot-w', level: 'beginner', autoFlip: false, flipped: false, sel: null, pending: null, thinking: false, botTimer: 0, anim: null, board: 'walnut', style: {}, alt: {}, hideSig: false, ended: false, view: 'home' };
   let game = new Chess();
   const $ = id => document.getElementById(id);
   const boardEl = $('board'), piecesEl = $('pieces'), wrap = $('wrap');
@@ -226,6 +231,7 @@
     const mv = $('moves'); mv.innerHTML = html; mv.scrollTop = mv.scrollHeight;
     $('undo').disabled = !game.history().length || S.thinking || !!O || !!S.scn;
     $('undo').style.display = O ? 'none' : '';          // online games have no take-backs
+    $('cardBtn').style.display = over() ? '' : 'none';
     // promotion picker (in the panel, never on top of the board)
     const pr = $('promo'), row = $('promoRow');
     pr.classList.toggle('on', !!S.pending);
@@ -303,6 +309,11 @@
       capture: x => { tone(x, { f: 150, f2: 55, dur: 0.32, vol: 0.5 }); noise(x, { type: 'lowpass', freq: 220, dur: 0.12, vol: 0.5 }); noise(x, { type: 'highpass', freq: 6000, dur: 0.08, vol: 0.06, t0: 0.02 }); },
       check: x => { tone(x, { f: 196, type: 'square', dur: 0.18, vol: 0.07, filter: 1400 }); tone(x, { f: 294, type: 'square', dur: 0.5, vol: 0.08, filter: 1400, t0: 0.17 }); },
     },
+    ottoman: {  // Mehter band: kos kettle drum, cymbal crash, reedy zurna
+      move: 950,
+      capture: x => { tone(x, { f: 110, f2: 62, dur: 0.4, vol: 0.5 }); noise(x, { type: 'highpass', freq: 5200, dur: 0.35, vol: 0.12, t0: 0.02 }); },
+      check: x => { tone(x, { f: 440, f2: 466, type: 'sawtooth', dur: 0.22, vol: 0.07, filter: 2600 }); tone(x, { f: 523, f2: 494, type: 'sawtooth', dur: 0.45, vol: 0.08, filter: 2600, t0: 0.2 }); tone(x, { f: 98, f2: 70, dur: 0.3, vol: 0.35, t0: 0.2 }); },
+    },
   };
   function sfx(kind, army) {
     if (!soundOn) return;
@@ -334,7 +345,7 @@
     { id: 'slate', lt: '#cfd3d8', dk: '#5d6773', need: { medium: 1 } },
     { id: 'tyrian', lt: '#eadbd0', dk: '#7b5568', need: { stars: 15 } },
   ];
-  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea' };         // each army's unlockable colour set
+  const STYLES = { nordic: 'frost', roman: 'bronze', carthage: 'sea', ottoman: 'crimson' };         // each army's unlockable colour set
   const STYLE_NEED = 3;                                                            // wins with that army
   function getStats() { try { return JSON.parse(localStorage.getItem(STATS) || '{}') || {}; } catch (e) { return {}; } }
   const totalStars = () => Object.values(getStars()).reduce((x, n) => x + (+n || 0), 0);
@@ -389,6 +400,38 @@
     setTimeout(() => sfx(res), 250);
     if (res === 'win' && !S.scn && (O || S.mode !== 'pass')) addWin(O ? 'online' : S.level, shown(S.army[human()]));
   }
+  // ---------- battle card: a picture of the finished game to keep or share ----------
+  async function battleCard(download = true) {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    x.fillStyle = '#1d1813'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#c9a45c'; x.lineWidth = 6; x.strokeRect(24, 24, W - 48, H - 48);
+    x.textAlign = 'center'; x.fillStyle = '#c9a45c'; x.font = '700 64px Georgia, serif'; x.fillText('Chess Across Ages', W / 2, 115);
+    const b = S.scn && battle();
+    x.fillStyle = '#efe6d6'; x.font = '40px Georgia, serif';
+    x.fillText(b ? `${L(b.title)} · ${L(b.year)}` : `${t(shown(S.army.w))}  vs  ${t(shown(S.army.b))}`, W / 2, 180, W - 120);
+    x.fillStyle = '#c9a45c'; x.font = '700 50px Georgia, serif'; x.fillText($('status').textContent, W / 2, 250, W - 120);
+    const B = 860, bx = (W - B) / 2, by = 375, q = B / 8;
+    const lt = cs.getPropertyValue('--lt').trim() || '#e8d5b0', dk = cs.getPropertyValue('--dk').trim() || '#a87b50';
+    for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { x.fillStyle = (r + f) % 2 ? dk : lt; x.fillRect(bx + f * q, by + r * q, q, q); }
+    const list = []; game.board().forEach((row, r) => row.forEach((pc, f) => { if (pc) list.push({ pc, name: 'abcdefgh'[f] + (8 - r) }); }));
+    const imgs = await Promise.all(list.map(o => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src(o.pc.type, o.pc.color); })));
+    const px = q * 0.82 / UNIT;
+    list.map((o, i) => Object.assign({ img: imgs[i] }, xy(o.name))).sort((a, z) => a.y - z.y)
+      .forEach(o => { if (o.img) x.drawImage(o.img, bx + o.x * q + q / 2 - px / 2, by + o.y * q + q * 0.74 - GROUND * px, px, px); });
+    x.fillStyle = '#a89a84'; x.font = '30px Georgia, serif';
+    x.fillText(`${new Date().toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en-AU')}  ·  ${t('cardMoves', { n: Math.ceil(game.history().length / 2) })}`, W / 2, by + B + 50);
+    window.CAA_lastCard = c;
+    if (!download) return c;
+    try {
+      c.toBlob(bl => {
+        if (!bl) { toast(t('cardFail')); return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'chess-across-ages-battle.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('cardSaved'));
+      }, 'image/png');
+    } catch (e) { toast(t('cardFail')); }   // a page opened straight from a file can't export pictures
+    return c;
+  }
   function applyBoard() {
     const b = BOARDS.find(x => x.id === S.board && unlocked('board-' + x.id)) || BOARDS[0];
     document.documentElement.style.setProperty('--lt', b.lt); document.documentElement.style.setProperty('--dk', b.dk);
@@ -396,7 +439,7 @@
   let lastColKey = '';
   function drawCollection() {
     const box = $('collection');
-    const st = getStats(), key = JSON.stringify([lang, S.board, S.style, st, totalStars()]);
+    const st = getStats(), key = JSON.stringify([lang, S.board, S.style, S.alt, st, totalStars()]);
     if (key === lastColKey) return; lastColKey = key;
     const item = (kind, id, label, sw, on, open, need) =>
       `<button class="col-item${on ? ' on' : ''}" data-col="${kind}" data-id="${id}"${open ? '' : ' disabled'}>${sw}<span class="col-name">${esc(label)}<small>${esc(on ? t('chosen') : open ? '' : '🔒 ' + need)}</small></span></button>`;
@@ -410,14 +453,22 @@
     for (const army of ARMIES) {
       const alt = S.style[army] === 'alt' && unlocked('style-' + army), open = unlocked('style-' + army);
       const pic = v => `<img class="sw-pc" src="armies/${army}/king-light${v}.png" alt=""><img class="sw-pc" src="armies/${army}/king-dark${v}.png" alt="">`;
-      h += item('style', army + ':std', `${t(army)}: ${t('st_std')}`, `<span class="sw2">${pic('')}</span>`, !alt, true, '');
-      h += item('style', army + ':alt', `${t(army)}: ${t('st_' + STYLES[army])}`, `<span class="sw2">${pic('2')}</span>`, alt, open, needText('style-' + army));
+      h += item('style', army + ':std', t(army), `<span class="sw2">${pic('')}</span>`, !alt, true, '');
+      h += item('style', army + ':alt', t('st_' + STYLES[army]), `<span class="sw2">${pic('2')}</span>`, alt, open, needText('style-' + army));
+    }
+    h += `</div><div class="col-h">${esc(t('altPieces'))}</div><div class="col-grid">`;
+    for (const army in ALT_PIECES) for (const ty in ALT_PIECES[army]) {
+      const [std, alt, file] = ALT_PIECES[army][ty], on = !!(S.alt[army]);
+      const pic = f => `<img class="sw-pc" src="armies/${army}/${f}-light.png" alt=""><img class="sw-pc" src="armies/${army}/${f}-dark.png" alt="">`;
+      h += item('alt', 'pc-' + army + ':std', t('pc_' + std), `<span class="sw2">${pic(NAME[ty])}</span>`, !on, true, '');
+      h += item('alt', 'pc-' + army + ':alt', t('pc_' + alt), `<span class="sw2">${pic(file)}</span>`, on, true, '');
     }
     box.innerHTML = h + '</div>';
   }
   $('collection').addEventListener('click', e => {
     const b = e.target.closest('[data-col]'); if (!b || b.disabled) return;
     if (b.dataset.col === 'board') S.board = b.dataset.id;
+    else if (b.dataset.col === 'alt') { const [army, v] = b.dataset.id.slice(3).split(':'); S.alt = { ...S.alt, [army]: v === 'alt' }; preload(); }
     else { const [army, v] = b.dataset.id.split(':'); S.style = { ...S.style, [army]: v }; preload(); }
     save(); render();
   });
@@ -570,6 +621,7 @@
     save(); render(); maybeBot();
   };
   $('flipBtn').onclick = () => { S.flipped = !S.flipped; render(); };
+  $('cardBtn').onclick = () => battleCard();
   $('new').onclick = () => {
     exitChallenge(true);
     clearTimeout(S.botTimer); S.thinking = false;
@@ -995,7 +1047,8 @@
   function drawChallenges() {
     const box = $('challenges'), sc = S.scn, b = battle();
     const stars = getStars();
-    const key = JSON.stringify([lang, sc && [sc.id, sc.myMoves, sc.done, sc.hintTurn === game.history().length, isHumanTurn()], stars]);
+    const openC = (CAMPS.find(c => c.id === S.openCamp) || CAMPS[0] || {}).id;
+    const key = JSON.stringify([lang, sc && [sc.id, sc.myMoves, sc.done, sc.hintTurn === game.history().length, isHumanTurn()], stars, openC]);
     if (key !== lastChKey) {
       lastChKey = key;
       const btn = (act, label, cls = '', extra = '') => `<button class="b ${cls}" data-cact="${act}" ${extra}>${esc(t(label))}</button>`;
@@ -1010,6 +1063,10 @@
         h = '';
         for (const c of CAMPS) {
           const got = c.battles.reduce((a, x) => a + (stars[x.id] || 0), 0);
+          if (CAMPS.length > 1 && c.id !== openC) {        // other campaigns fold into one tappable line, so the screen never scrolls
+            h += `<button class="ch-fold" data-cact="camp" data-cid="${c.id}"><span class="ch-name">${esc(L(c.title))}<small>${esc(c.years)} · ${esc(t('starsLine', { n: got, m: c.battles.length * 3 }))}</small></span><span class="ch-open">›</span></button>`;
+            continue;
+          }
           h += `<div class="ch-camp">${esc(L(c.title))}</div><div class="sub">${esc(c.years)} · ${esc(t('starsLine', { n: got, m: c.battles.length * 3 }))}</div><div class="ch-list">`;
           c.battles.forEach((x, i) => {
             const n = stars[x.id] || 0;
@@ -1026,7 +1083,8 @@
   $('challenges').addEventListener('click', e => {
     const a = e.target.closest('[data-cact]'); if (!a || a.disabled) return;
     const act = a.dataset.cact;
-    if (act === 'play') { S.view = 'game'; startChallenge(a.dataset.cid, a.dataset.bid); }
+    if (act === 'camp') { S.openCamp = a.dataset.cid; drawChallenges(); return; }
+    if (act === 'play') { S.view = 'game'; S.openCamp = a.dataset.cid; startChallenge(a.dataset.cid, a.dataset.bid); }
     if (act === 'hint') giveHint();
     if (act === 'restart') startChallenge(S.scn.cid, S.scn.id, []);
     if (act === 'story') openModal('intro');
@@ -1035,7 +1093,7 @@
 
   // ---------- save / resume ----------
   function save() {
-    try { localStorage.setItem(SAVE, JSON.stringify({ scn: S.scn && { cid: S.scn.cid, id: S.scn.id, hints: S.scn.hints, done: S.scn.done, armyBefore: S.scn.armyBefore }, army: S.army, onlineArmy: S.onlineArmy, onlineColour: S.onlineColour, mode: S.mode, level: S.level, autoFlip: S.autoFlip, lang, moves: game.history(), board: S.board, style: S.style, hideSig: S.hideSig, ended: S.ended })); } catch (e) { /* private mode: fine */ }
+    try { localStorage.setItem(SAVE, JSON.stringify({ scn: S.scn && { cid: S.scn.cid, id: S.scn.id, hints: S.scn.hints, done: S.scn.done, armyBefore: S.scn.armyBefore }, army: S.army, onlineArmy: S.onlineArmy, onlineColour: S.onlineColour, mode: S.mode, level: S.level, autoFlip: S.autoFlip, lang, moves: game.history(), board: S.board, style: S.style, alt: S.alt, hideSig: S.hideSig, ended: S.ended })); } catch (e) { /* private mode: fine */ }
   }
   function load() {
     try {
@@ -1046,6 +1104,7 @@
       S.mode = d.mode || S.mode; S.level = d.level || S.level; S.autoFlip = !!d.autoFlip; lang = d.lang === 'pt' ? 'pt' : 'en';
       if (BOARDS.some(b => b.id === d.board)) S.board = d.board;
       if (d.style && typeof d.style === 'object') for (const k of ARMIES) if (d.style[k] === 'alt') S.style[k] = 'alt';
+      if (d.alt && typeof d.alt === 'object') for (const k in ALT_PIECES) if (d.alt[k] === true) S.alt[k] = true;
       S.hideSig = !!d.hideSig; S.ended = !!d.ended;
       if (d.scn && findBattle(d.scn.cid, d.scn.id) && !d.scn.done) {
         S.scn = { armyBefore: d.scn.armyBefore || { ...S.army } };          // startChallenge keeps where we came from
@@ -1079,5 +1138,5 @@
     else if (invite) joinRoom(invite[1]);
     else maybeBot();
   })();
-  window.CAA_APP = { game: () => game, S, doMove, tryMove, online: () => O, view: v => goView(v), _send: m => netSend(m), _addWin: addWin, unlocked };   // _send: lets tests act like a cheating client   // handy for tests
+  window.CAA_APP = { game: () => game, S, doMove, tryMove, online: () => O, view: v => goView(v), _send: m => netSend(m), _addWin: addWin, unlocked, card: battleCard };   // _send: lets tests act like a cheating client   // handy for tests
 })();

@@ -67,6 +67,10 @@ button.b:disabled { opacity:.45; cursor:default; }
 .ch-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
 .ch-item { display:flex; align-items:center; gap:10px; background:#2b241c; border:1px solid #4a3f31; border-radius:10px; padding:8px 10px; color:var(--ink); font:inherit; cursor:pointer; text-align:left; }
 .ch-item:hover { border-color:var(--gold); }
+.ch-fold { display:flex; align-items:center; gap:10px; width:100%; margin:8px 0; background:#241e17; border:1px dashed #5a4c3a; border-radius:10px; padding:8px 12px; color:var(--ink); font:inherit; cursor:pointer; text-align:left; }
+.ch-fold:hover { border-color:var(--gold); }
+.ch-fold .ch-name { flex:1; }
+.ch-open { color:var(--gold); font-size:22px; line-height:1; }
 .ch-n { width:24px; height:24px; border-radius:50%; background:var(--line); display:grid; place-items:center; font-size:13px; color:var(--gold); flex:none; }
 .ch-name { flex:1; display:flex; flex-direction:column; } .ch-name small { color:var(--mute); font-size:12px; }
 .ch-stars { color:var(--gold); letter-spacing:1px; } .ch-stars i, .m-stars span { color:#4a3f31; font-style:normal; }
@@ -164,7 +168,7 @@ button.big.quiet { background:transparent; border-style:dashed; padding:7px 16px
     <h2 class="screen-title" id="screenTitle" data-views="bot pass online challenges collection about"></h2>
     <div class="card stat" data-views="game">
       <div class="stat-txt"><div class="status" id="status"></div><div class="sub" id="substatus"></div></div>
-      <div class="ctl"><button class="b sm" id="undo" data-t="undo"></button><button class="b sm" id="flipBtn" data-t="flip"></button></div>
+      <div class="ctl"><button class="b sm" id="undo" data-t="undo"></button><button class="b sm" id="flipBtn" data-t="flip"></button><button class="b sm" id="cardBtn" data-t="card" style="display:none"></button></div>
     </div>
     <div class="card promo" id="promo" data-views="game">
       <div class="sub" data-t="promote"></div>
@@ -175,8 +179,8 @@ button.big.quiet { background:transparent; border-style:dashed; padding:7px 16px
     <div class="card" id="newCard" data-views="bot pass">
       <div class="sub" data-t="armies" style="margin-bottom:8px"></div>
       <div class="row">
-        <label class="arm"><span data-t="white"></span><select id="armyw"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option></select></label>
-        <label class="arm"><span data-t="black"></span><select id="armyb"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option></select></label>
+        <label class="arm"><span data-t="white"></span><select id="armyw"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option><option value="ottoman" data-t="ottoman"></option></select></label>
+        <label class="arm"><span data-t="black"></span><select id="armyb"><option value="roman" data-t="roman"></option><option value="nordic" data-t="nordic"></option><option value="carthage" data-t="carthage"></option><option value="ottoman" data-t="ottoman"></option></select></label>
       </div>
       <div class="row" style="margin-top:12px">
         <label class="arm" id="modeWrap"><span data-t="iPlay"></span><select id="mode"><option value="bot-w" data-t="white"></option><option value="bot-b" data-t="black"></option><option value="pass" id="optPass" data-t="pass"></option></select></label>

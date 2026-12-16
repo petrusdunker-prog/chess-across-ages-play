@@ -108,20 +108,30 @@
   // answers. If nobody is waiting, the seeker takes the lowest free spot and waits. Once two players meet, the
   // waiting one opens a normal private room and hands over its code, which frees the spot for the next pair.
   // h = { onWaiting(), onHost(hello, accept(code)), onGuest(code), onError(kind) }   kind: 'offline' | 'server' | 'busy'
+  // Ghost spots: when a waiting player's tab dies, the PeerJS server keeps its id for a minute or two. A knock on it
+  // gets no answer, and the id can't be claimed. Spots that stay silent are remembered as ghosts and skipped.
+  // A player waiting on spot k > 0 also keeps "scouting" every lower spot (ghost or not: a "ghost" can be someone who
+  // claimed the spot a moment after we knocked), so two people who both ended up waiting
+  // still find each other (only lower spots, so two scouts can never knock on each other at once).
   const SLOTS = 6;
+  const KNOCK_MS = 6500;   // a real connection can take 4-6 s to open, so don't give up sooner
   const slotId = (k) => PREFIX + 'qm' + k;
   function quick(hello, h) {
-    let peer = null; let closed = false; let rounds = 0; let target = -1; let timer = null; let conn = null;
-    const stop = () => { clearTimeout(timer); if (peer) try { peer.destroy(); } catch (e) { /* gone */ } peer = null; };
+    let peer = null; let scout = null; let closed = false; let rounds = 0; let target = -1; let timer = null; let scoutTimer = null; let conn = null;
+    const ghosts = new Set();
+    const dbg = (...a) => { if (root.CAA_QMLOG) root.CAA_QMLOG.push(((Date.now() / 1000) % 1000).toFixed(1) + ' ' + a.join(' ')); };
+    const kill = (p) => { if (p) try { p.destroy(); } catch (e) { /* gone */ } };
+    const stop = () => { clearTimeout(timer); clearTimeout(scoutTimer); kill(peer); kill(scout); peer = null; scout = null; };
     const fail = (kind) => { if (closed) return; closed = true; stop(); h.onError(kind); };
     function seek() {                                   // knock on every spot as a visitor
       stop(); if (closed) return;
-      if (rounds++ > 4) return fail('busy');
+      if (rounds++ > 6) return fail('busy');
       peer = new root.Peer();
       const me = peer;
       me.on('open', () => knock(me, 0, -1));
       me.on('error', (e) => {
         if (closed || peer !== me) return;
+        dbg('seek-err', e && e.type, target);
         if (e && e.type === 'peer-unavailable') { const k = target; target = -1; return knock(me, k + 1, firstFree < 0 ? k : firstFree); }
         fail(e && e.type === 'network' ? 'offline' : 'server');
       });
@@ -130,30 +140,35 @@
     function knock(me, k, free) {
       clearTimeout(timer); if (closed || peer !== me) return;
       firstFree = free;
-      if (k >= SLOTS) return claim(firstFree < 0 ? 0 : firstFree);
-      target = k;
+      while (k < SLOTS && ghosts.has(k)) k++;
+      if (k >= SLOTS) {
+        let c = firstFree; if (c < 0) { c = 0; while (c < SLOTS - 1 && ghosts.has(c)) c++; }
+        return claim(c);
+      }
+      target = k; dbg('knock', k);
       const c = me.connect(slotId(k), { reliable: true }); conn = c;
       let answered = false;
       c.on('open', () => c.send(Object.assign({ t: 'qm-hello', v: 1 }, hello)));
       c.on('data', (m) => {
+        dbg('reply', k, m && m.t);
         if (closed || answered || !m) return;
         if (m.t === 'qm-go' && m.code) { answered = true; closed = true; clearTimeout(timer); h.onGuest(String(m.code)); setTimeout(stop, 1500); return; }
         if (m.t === 'qm-retry') { answered = true; closed = false; target = -1; return seek(); }
         if (m.t === 'qm-full') { answered = true; target = -1; try { c.close(); } catch (e) { /* gone */ } knock(me, k + 1, free); }
       });
-      // a spot whose owner went quiet: move on
-      timer = setTimeout(() => { if (!answered && target === k) { target = -1; try { c.close(); } catch (e) { /* gone */ } knock(me, k + 1, free); } }, 6000);
+      // a spot whose owner went quiet: remember it as a ghost and move on
+      timer = setTimeout(() => { if (!answered && target === k) { dbg('ghost', k); target = -1; ghosts.add(k); try { c.close(); } catch (e) { /* gone */ } knock(me, k + 1, free); } }, KNOCK_MS);
     }
     function claim(k) {                                 // nobody waiting: take spot k and wait there
       stop(); if (closed) return;
-      peer = new root.Peer(slotId(k));
-      const me = peer; let matched = false;
-      me.on('open', () => { if (!closed && peer === me) h.onWaiting(); });
+      dbg('claim', k); peer = new root.Peer(slotId(k));
+      const me = peer; let matched = false; let asking = false; let sj = -1;
+      me.on('open', () => { if (!closed && peer === me) { h.onWaiting(); if (k > 0) scoutTimer = setTimeout(startScout, 1000); } });
       me.on('connection', (c) => {
         c.on('data', (m) => {
           if (closed || !m || m.t !== 'qm-hello') return;
-          if (matched) { try { c.send({ t: 'qm-full', v: 1 }); } catch (e) { /* gone */ } return; }
-          matched = true;
+          if (matched || asking) { try { c.send({ t: 'qm-full', v: 1 }); } catch (e) { /* gone */ } return; }
+          matched = true; clearTimeout(scoutTimer); kill(scout); scout = null;
           h.onHost(m, (code) => {                        // the app opened a private room: send its code, free the spot
             try { c.send(code ? { t: 'qm-go', v: 1, code } : { t: 'qm-retry', v: 1 }); } catch (e) { /* gone */ }
             closed = true; setTimeout(stop, 1500);
@@ -163,11 +178,42 @@
       });
       me.on('error', (e) => {
         if (closed || peer !== me) return;
+        dbg('claim-err', e && e.type);
         if (e && e.type === 'unavailable-id') return seek();   // someone took it a moment ago: go and meet them
         if (e && e.type === 'peer-unavailable') return;
         fail(e && e.type === 'network' ? 'offline' : 'server');
       });
       me.on('disconnected', () => { if (!closed && peer === me && !me.destroyed) try { me.reconnect(); } catch (e) { /* next time */ } });
+
+      function startScout() {                           // look for someone waiting on a lower spot
+        if (closed || matched || peer !== me) return;
+        const s = scout = new root.Peer();
+        s.on('open', () => probe(s, 0));
+        s.on('error', (e) => {
+          if (closed || scout !== s) return;
+          if (e && e.type === 'peer-unavailable') { asking = false; return probe(s, sj + 1); }
+          kill(s); scout = null; scoutTimer = setTimeout(startScout, 8000);
+        });
+      }
+      function probe(s, j) {
+        clearTimeout(scoutTimer); if (closed || matched || scout !== s) return;
+        if (j >= k) { sj = -1; scoutTimer = setTimeout(() => probe(s, 0), 6000); return; }
+        sj = j; let answered = false; dbg('probe', j);
+        const c = s.connect(slotId(j), { reliable: true });
+        c.on('open', () => {
+          if (closed || matched || answered || scout !== s) { try { c.close(); } catch (e) { /* gone */ } return; }
+          asking = true; c.send(Object.assign({ t: 'qm-hello', v: 1 }, hello));
+        });
+        c.on('data', (m) => {
+          if (answered || !m || scout !== s) return;
+          if (m.t === 'qm-go' && m.code) {
+            answered = true; asking = false; if (closed || matched) return;
+            closed = true; clearTimeout(scoutTimer); kill(peer); peer = null; h.onGuest(String(m.code)); setTimeout(stop, 1500); return;
+          }
+          if (m.t === 'qm-full' || m.t === 'qm-retry') { answered = true; asking = false; try { c.close(); } catch (e) { /* gone */ } probe(s, j + 1); }
+        });
+        scoutTimer = setTimeout(() => { if (!answered && sj === j) { answered = true; asking = false; try { c.close(); } catch (e) { /* gone */ } probe(s, j + 1); } }, KNOCK_MS + 1500);
+      }
     }
     loadPeer().then(seek, () => fail('offline'));
     return { cancel() { closed = true; stop(); } };
