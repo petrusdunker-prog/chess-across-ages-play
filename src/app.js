@@ -4,7 +4,7 @@
   // ---------- text (EN / PT) ----------
   const STR = {
     card: ['Battle card', 'Cartão'], cardMoves: ['{n} moves', '{n} lances'], cardSaved: ['Battle card saved to your downloads', 'Cartão salvo nos seus downloads'], cardFail: ['Could not save the picture here. Try the online version of the game.', 'Não deu para salvar a imagem aqui. Tente a versão online do jogo.'],
-    undo: ['Undo', 'Desfazer'], flip: ['Flip board', 'Virar tabuleiro'], newgame: ['New game', 'Novo jogo'],
+    undo: ['Undo', 'Desfazer'], flip: ['Flip board', 'Virar tabuleiro'], symOn: ['♞ Symbols: on', '♞ Símbolos: sim'], symOff: ['♞ Symbols: off', '♞ Símbolos: não'], symTip: ['Show a small chess symbol next to each piece', 'Mostrar um pequeno símbolo de xadrez ao lado de cada peça'], newgame: ['New game', 'Novo jogo'],
     m_botw: ['Vs bot, I play white', 'Contra o bot, jogo de brancas'], m_botb: ['Vs bot, I play black', 'Contra o bot, jogo de pretas'],
     m_pass: ['Two players, one device', 'Dois jogadores, um aparelho'], beginner: ['Beginner', 'Iniciante'], easy: ['Easy', 'Fácil'], medium: ['Medium', 'Médio'],
     autoflip: ['Turn the board each move', 'Virar o tabuleiro a cada lance'], start: ['Start', 'Começar'], moves: ['Moves', 'Lances'],
@@ -112,7 +112,7 @@
   const src = (type, color) => `armies/${shown(S.army[color])}/${pieceFile(shown(S.army[color]), type)}-${SKIN[color]}${styleOf(shown(S.army[color]))}.png`;
 
   // ---------- state ----------
-  const S = { scn: null, army: { w: 'roman', b: 'nordic' }, onlineArmy: 'roman', onlineColour: 'random', mode: 'bot-w', level: 'beginner', autoFlip: false, flipped: false, sel: null, pending: null, thinking: false, botTimer: 0, anim: null, board: 'walnut', style: {}, alt: {}, hideSig: false, ended: false, view: 'home' };
+  const S = { scn: null, army: { w: 'roman', b: 'nordic' }, onlineArmy: 'roman', onlineColour: 'random', mode: 'bot-w', level: 'beginner', autoFlip: false, flipped: false, sel: null, pending: null, thinking: false, botTimer: 0, anim: null, board: 'walnut', style: {}, alt: {}, hideSig: false, ended: false, view: 'home', sym: true };
   let game = new Chess();
   const $ = id => document.getElementById(id);
   const boardEl = $('board'), piecesEl = $('pieces'), wrap = $('wrap');
@@ -181,6 +181,7 @@
     const gx = x * sq + sq / 2, gy = y * sq + sq * 0.74;
     return { left: gx - px / 2, top: gy - GROUND * px, size: px, y };
   }
+  const SYM = { k: '♚', q: '♛', b: '♝', n: '♞', r: '♜', p: '♟' };
   function drawPieces(hide) {
     piecesEl.innerHTML = '';
     const b = game.board(), list = [];
@@ -197,6 +198,13 @@
         requestAnimationFrame(() => requestAnimationFrame(() => { img.classList.add('anim'); img.style.left = box.left + 'px'; img.style.top = box.top + 'px'; }));
       }
       piecesEl.appendChild(img);
+    }
+    if (S.sym) for (const { p, n } of list) {          // ♚♛♝♞♜♟ badges, drawn last so no piece covers them
+      if (n === hide) continue;
+      const { x, y } = xy(n), d = Math.round(sq * 0.34), s = document.createElement('span');
+      s.className = 'sym ' + (p.color === 'w' ? 'sw' : 'sb'); s.textContent = SYM[p.type] + '\uFE0E';
+      Object.assign(s.style, { width: d + 'px', height: d + 'px', fontSize: Math.round(d * 0.78) + 'px', left: (x * sq + sq - d - 1) + 'px', top: (y * sq + sq - d - 1) + 'px' });
+      piecesEl.appendChild(s);
     }
     S.anim = null;
   }
@@ -247,6 +255,7 @@
     document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
     $('lang').textContent = lang === 'en' ? 'PT' : 'EN';
     $('snd').textContent = soundOn ? '🔊' : '🔇'; $('snd').title = t(soundOn ? 'soundOn' : 'soundOff');
+    $('symBtn').textContent = t(S.sym ? 'symOn' : 'symOff'); $('symBtn').title = t('symTip'); $('symBtn').setAttribute('aria-pressed', S.sym);
   }
   // the line under the status: also redrawn alone every second for the quick-match clock
   function drawSub() {
@@ -639,6 +648,7 @@
     save(); render(); maybeBot();
   };
   $('flipBtn').onclick = () => { S.flipped = !S.flipped; render(); };
+  $('symBtn').onclick = () => { S.sym = !S.sym; save(); render(); };
   $('cardBtn').onclick = () => battleCard();
   $('new').onclick = () => {
     exitChallenge(true);
@@ -1111,7 +1121,7 @@
 
   // ---------- save / resume ----------
   function save() {
-    try { localStorage.setItem(SAVE, JSON.stringify({ scn: S.scn && { cid: S.scn.cid, id: S.scn.id, hints: S.scn.hints, done: S.scn.done, armyBefore: S.scn.armyBefore }, army: S.army, onlineArmy: S.onlineArmy, onlineColour: S.onlineColour, mode: S.mode, level: S.level, autoFlip: S.autoFlip, lang, moves: game.history(), board: S.board, style: S.style, alt: S.alt, hideSig: S.hideSig, ended: S.ended })); } catch (e) { /* private mode: fine */ }
+    try { localStorage.setItem(SAVE, JSON.stringify({ scn: S.scn && { cid: S.scn.cid, id: S.scn.id, hints: S.scn.hints, done: S.scn.done, armyBefore: S.scn.armyBefore }, army: S.army, onlineArmy: S.onlineArmy, onlineColour: S.onlineColour, mode: S.mode, level: S.level, autoFlip: S.autoFlip, lang, moves: game.history(), board: S.board, style: S.style, alt: S.alt, hideSig: S.hideSig, ended: S.ended, sym: S.sym })); } catch (e) { /* private mode: fine */ }
   }
   function load() {
     try {
@@ -1119,7 +1129,7 @@
       if (d.army) for (const c of 'wb') if (ARMIES.includes(d.army[c])) S.army[c] = d.army[c];
       if (ARMIES.includes(d.onlineArmy)) S.onlineArmy = d.onlineArmy;
       if (['random', 'w', 'b'].includes(d.onlineColour)) S.onlineColour = d.onlineColour;
-      S.mode = d.mode || S.mode; S.level = d.level || S.level; S.autoFlip = !!d.autoFlip; lang = d.lang === 'pt' ? 'pt' : 'en';
+      S.mode = d.mode || S.mode; S.level = d.level || S.level; S.autoFlip = !!d.autoFlip; if (d.sym === false) S.sym = false; lang = d.lang === 'pt' ? 'pt' : 'en';
       if (BOARDS.some(b => b.id === d.board)) S.board = d.board;
       if (d.style && typeof d.style === 'object') for (const k of ARMIES) if (d.style[k] === 'alt') S.style[k] = 'alt';
       if (d.alt && typeof d.alt === 'object') for (const k in ALT_PIECES) if (d.alt[k] === true) S.alt[k] = true;
